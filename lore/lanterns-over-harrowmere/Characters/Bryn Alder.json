@@ -1,0 +1,51 @@
+{
+  "name": "Bryn Alder",
+  "wikiPage": "Bryn Alder",
+  "species": "Human",
+  "background": "Soldier",
+  "speed": 30,
+  "abilityScores": { "str": 16, "dex": 13, "con": 15, "int": 10, "wis": 12, "cha": 9 },
+  "classes": [{ "class": "Fighter", "level": 2 }],
+  "skills": ["athletics", "intimidation", "perception", "survival", "insight"],
+  "otherProficiencies": "Armour: light, medium, heavy, shields\nWeapons: simple and martial\nTools: dice set\nLanguages: Common, Dwarvish, Halfling",
+  "resources": [
+    { "key": "second_wind", "label": "Second Wind", "max": 2, "recharge": "long" },
+    { "key": "action_surge", "label": "Action Surge", "max": 1, "recharge": "short" }
+  ],
+  "overrides": [
+    { "target": "ac", "op": "add", "value": 1, "label": "Defense fighting style" },
+    { "target": "initiative", "op": "add", "value": 2, "label": "Alert" }
+  ],
+  "items": [
+    { "name": "Chain mail", "weight": 55, "equipped": true, "notes": "Disadvantage on Stealth checks", "armor": { "base": 16, "dex": "none" } },
+    { "name": "Shield", "weight": 6, "equipped": true, "shield": { "bonus": 2 } },
+    {
+      "name": "Longsword",
+      "weight": 3,
+      "equipped": true,
+      "weapon": { "damage": "1d8", "damageType": "slashing", "ability": "str", "properties": "Versatile (1d10) · Mastery: Sap" }
+    },
+    {
+      "name": "Handaxe",
+      "weight": 2,
+      "quantity": 2,
+      "equipped": true,
+      "weapon": { "damage": "1d6", "damageType": "slashing", "ability": "str", "properties": "Light, Thrown (20/60 ft) · Mastery: Vex" }
+    },
+    { "name": "Fogglass lantern", "weight": 2, "notes": "Found on the empty boat in session 1. Cuts a 60 ft cone through fog." },
+    { "name": "Backpack and travelling gear", "weight": 20, "notes": "Bedroll, tinderbox, rations for 6 days, waterskin" },
+    { "name": "Hempen rope (50 ft)", "weight": 5 }
+  ],
+  "features": [
+    { "name": "Fighting Style: Defense", "text": "+1 to armour class while wearing armour. Already included in AC." },
+    { "name": "Second Wind", "text": "Bonus action: regain 1d10 + 2 hit points. Two uses. You regain one use on a short rest (tap +1) and all on a long rest." },
+    { "name": "Tactical Mind", "text": "When you fail an ability check, you can spend a use of Second Wind to add 1d10 to it. If it still fails, the use is not spent." },
+    { "name": "Action Surge", "text": "Once per short or long rest, take one additional action on your turn (not the Magic action)." },
+    { "name": "Weapon Mastery", "text": "Longsword: Sap. On a hit, the target has disadvantage on its next attack roll before your next turn.\nHandaxe: Vex. On a hit, you have advantage on your next attack roll against that target before the end of your next turn." },
+    { "name": "Alert (Human origin feat)", "text": "Add your proficiency bonus to initiative (already included). Right after rolling initiative you can swap results with a willing ally." },
+    { "name": "Savage Attacker (Soldier)", "text": "Once per turn when you hit with a weapon, roll the weapon's damage dice twice and use either roll." },
+    { "name": "Resourceful (Human)", "text": "You gain Heroic Inspiration whenever you finish a long rest." }
+  ],
+  "notes": "Owes Mara Voss for two weeks of board.",
+  "start": { "hp": 20, "currency": { "sp": 8, "gp": 15 } }
+}

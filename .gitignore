@@ -1,0 +1,13 @@
+node_modules/
+dist/
+data/raw/
+backups/
+.env
+.env.*
+!.env.example
+*.local
+.vercel/
+coverage/
+playwright-report/
+test-results/
+.claude/settings.local.json

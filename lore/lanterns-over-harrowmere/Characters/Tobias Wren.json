@@ -1,0 +1,58 @@
+{
+  "name": "Tobias Wren",
+  "wikiPage": "Tobias Wren",
+  "species": "Halfling",
+  "background": "Sage",
+  "speed": 30,
+  "abilityScores": { "str": 8, "dex": 14, "con": 14, "int": 17, "wis": 12, "cha": 10 },
+  "classes": [{ "class": "Wizard", "level": 2 }],
+  "skills": ["arcana", "history", "investigation", "insight"],
+  "expertise": ["arcana"],
+  "otherProficiencies": "Weapons: simple\nTools: calligrapher's supplies\nLanguages: Common, Halfling, Elvish",
+  "resources": [{ "key": "arcane_recovery", "label": "Arcane Recovery", "max": 1, "recharge": "long" }],
+  "items": [
+    {
+      "name": "Quarterstaff",
+      "weight": 4,
+      "equipped": true,
+      "weapon": { "damage": "1d6", "damageType": "bludgeoning", "ability": "str", "properties": "Versatile (1d8)" }
+    },
+    {
+      "name": "Dagger",
+      "weight": 1,
+      "equipped": true,
+      "weapon": { "damage": "1d4", "damageType": "piercing", "ability": "finesse", "properties": "Finesse, Light, Thrown (20/60 ft)" }
+    },
+    { "name": "Spellbook", "weight": 3, "notes": "Half of it is notes on fogglass." },
+    { "name": "Arcane focus (crystal)", "weight": 1, "equipped": true },
+    { "name": "Scholar's pack", "weight": 10, "notes": "Ink, pens, parchment, a book of Harrowmere tide tables" }
+  ],
+  "spells": [
+    { "name": "Light", "level": 0, "school": "Evocation", "castingTime": "1 action", "range": "Touch", "components": "V, M", "duration": "1 hour", "description": "An object you touch sheds bright light for 20 feet and dim light for 20 feet more." },
+    { "name": "Mage Hand", "level": 0, "school": "Conjuration", "castingTime": "1 action", "range": "30 ft", "components": "V, S", "duration": "1 minute", "description": "A spectral hand that can carry up to 10 pounds, open doors and containers, or stow and fetch objects. It cannot attack." },
+    { "name": "Ray of Frost", "level": 0, "school": "Evocation", "castingTime": "1 action", "range": "60 ft", "components": "V, S", "duration": "Instantaneous", "description": "Ranged spell attack. 1d8 cold damage, and the target's speed drops by 10 feet until the start of your next turn." },
+    { "name": "Minor Illusion", "level": 0, "school": "Illusion", "castingTime": "1 action", "range": "30 ft", "components": "S, M", "duration": "1 minute", "description": "A sound or a still image no larger than a 5-foot cube. Investigation check against your spell save DC to see through it. From Magic Initiate." },
+    { "name": "Prestidigitation", "level": 0, "school": "Transmutation", "castingTime": "1 action", "range": "10 ft", "components": "V, S", "duration": "Up to 1 hour", "description": "Small magical tricks: a spark, a smell, cleaning or soiling, warming or chilling, a brief mark. From Magic Initiate." },
+    { "name": "Detect Magic", "level": 1, "school": "Divination", "castingTime": "1 action", "range": "Self", "components": "V, S", "duration": "Up to 10 minutes", "concentration": true, "ritual": true, "prepared": true, "description": "You sense magic within 30 feet and can see an aura around magical creatures and objects, learning the school of magic." },
+    { "name": "Fog Cloud", "level": 1, "school": "Conjuration", "castingTime": "1 action", "range": "120 ft", "components": "V, S", "duration": "Up to 1 hour", "concentration": true, "prepared": true, "description": "A 20-foot-radius sphere of fog. The area is heavily obscured. A strong wind disperses it." },
+    { "name": "Mage Armor", "level": 1, "school": "Abjuration", "castingTime": "1 action", "range": "Touch", "components": "V, S, M", "duration": "8 hours", "prepared": true, "description": "A willing creature wearing no armour has a base armour class of 13 + its Dexterity modifier. Add an override while it is active." },
+    { "name": "Magic Missile", "level": 1, "school": "Evocation", "castingTime": "1 action", "range": "120 ft", "components": "V, S", "duration": "Instantaneous", "prepared": true, "description": "Three darts that always hit, each dealing 1d4 + 1 force damage. One more dart for each slot level above 1." },
+    { "name": "Shield", "level": 1, "school": "Abjuration", "castingTime": "Reaction, when you are hit or targeted by Magic Missile", "range": "Self", "components": "V, S", "duration": "1 round", "prepared": true, "description": "+5 to armour class until the start of your next turn, including against the triggering attack. You take no damage from Magic Missile." },
+    { "name": "Identify", "level": 1, "school": "Divination", "castingTime": "1 minute", "range": "Touch", "components": "V, S, M", "duration": "Instantaneous", "ritual": true, "description": "Learn the properties of a magic item you touch and how to use it, or which spells affect a creature or object." },
+    { "name": "Sleep", "level": 1, "school": "Enchantment", "castingTime": "1 action", "range": "60 ft", "components": "V, S, M", "duration": "Up to 1 minute", "concentration": true, "description": "Creatures in a 5-foot-radius sphere make a Wisdom save or become incapacitated, then fall unconscious if they fail again at the end of their next turn." },
+    { "name": "Feather Fall", "level": 1, "school": "Transmutation", "castingTime": "Reaction, when you or a creature within 60 ft falls", "range": "60 ft", "components": "V, M", "duration": "1 minute", "alwaysPrepared": true, "description": "Up to five falling creatures descend at 60 feet per round and take no falling damage. From Magic Initiate: one free casting per long rest, or use a slot." }
+  ],
+  "features": [
+    { "name": "Spellcasting", "text": "Intelligence is your spellcasting ability. You can prepare 5 level 1 spells from your spellbook; change them after a long rest." },
+    { "name": "Ritual Adept", "text": "You can cast any ritual spell in your spellbook as a ritual without having it prepared." },
+    { "name": "Arcane Recovery", "text": "Once per long rest, when you finish a short rest, recover spell slots with a combined level of 1 (half your wizard level, rounded up)." },
+    { "name": "Scholar", "text": "Expertise in Arcana (already included)." },
+    { "name": "Magic Initiate: Wizard (Sage)", "text": "Minor Illusion and Prestidigitation, plus Feather Fall always prepared with one free casting per long rest." },
+    { "name": "Brave (Halfling)", "text": "Advantage on saving throws to avoid or end the Frightened condition." },
+    { "name": "Luck (Halfling)", "text": "When you roll a 1 on the d20 of a d20 Test, you can reroll the die and must use the new roll." },
+    { "name": "Halfling Nimbleness", "text": "You can move through the space of any creature that is a size larger than you." },
+    { "name": "Naturally Stealthy", "text": "You can take the Hide action even when obscured only by a creature at least one size larger than you." }
+  ],
+  "notes": "Three refused requests to the council archives so far.",
+  "start": { "hp": 14, "currency": { "sp": 12, "gp": 22 } }
+}
