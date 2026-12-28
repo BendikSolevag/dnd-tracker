@@ -4,7 +4,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'src/lib/database.types.ts', 'data'] },
+  { ignores: ['.claude', 'dist', 'node_modules', 'src/lib/database.types.ts', 'data'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   {
