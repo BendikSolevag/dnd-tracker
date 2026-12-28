@@ -42,6 +42,7 @@ visibility: dm_only          # leave out for pages players may read
 details:                     # the side box on the page
   Role: Innkeeper
   Found at: The Gilded Eel
+height_cm: 172               # characters and NPCs; sets the printed size of the miniature
 ---
 
 Text the players can read. Link other pages the Obsidian way: [[Mara Voss]],
@@ -57,6 +58,7 @@ Everything under this heading is stored separately and never sent to players.
 ```
 
 - The page title is the file name. Set `title:` in the front matter when the title has characters a file name cannot hold, such as a colon. Links always use the file name.
+- Leaving `height_cm` out keeps whatever height was set in the app.
 - A link to a file that does not exist yet is allowed (the build warns); the wiki shows it as a page waiting to be written.
 - Supported Markdown: paragraphs, `##` and `###` headings, bulleted and numbered lists, `>` quotes, `**bold**`, `*italic*`.
 - The build warns when a public page links to a DM-only page, because players would see a dead link with the hidden page's name.

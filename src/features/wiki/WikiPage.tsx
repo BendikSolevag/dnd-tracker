@@ -25,6 +25,8 @@ import {
   type PageAttribute,
   type PageType,
 } from './doc'
+import { formatHeight, isFigureType, MAX_HEIGHT_CM } from './figure'
+import { ModelPanel } from './ModelPanel'
 import { RichText } from './RichText'
 import type { WikiLinkOptions } from './wikiLink'
 
@@ -226,8 +228,16 @@ function PageView({
         </div>
 
         <aside className="grid content-start gap-6 text-sm">
-          {attributes.length > 0 && (
+          <ModelPanel page={page} />
+
+          {(attributes.length > 0 || page.height_cm !== null) && (
             <dl className="card divide-y divide-border">
+              {page.height_cm !== null && (
+                <div className="px-4 py-2">
+                  <dt className="text-xs font-medium uppercase tracking-wide text-muted">Height</dt>
+                  <dd>{formatHeight(page.height_cm)}</dd>
+                </div>
+              )}
               {attributes.map((attribute, index) => (
                 <div key={index} className="px-4 py-2">
                   <dt className="text-xs font-medium uppercase tracking-wide text-muted">{attribute.label}</dt>
@@ -295,6 +305,7 @@ function PageEditor({
   const [summary, setSummary] = useState(page.summary)
   const [visibility, setVisibility] = useState(page.visibility as Visibility)
   const [attributes, setAttributes] = useState<PageAttribute[]>(() => parseAttributes(page.attributes))
+  const [height, setHeight] = useState(page.height_cm?.toString() ?? '')
   // The editors own their documents; these only hold the latest value for saving.
   const body = useRef<DocNode>(page.body)
   const secret = useRef<DocNode>(page.secret ?? EMPTY_DOC)
@@ -311,6 +322,7 @@ function PageEditor({
         attributes: attributes
           .map((a) => ({ label: a.label.trim(), value: a.value.trim() }))
           .filter((a) => a.label && a.value),
+        heightCm: height ? Number(height) : null,
         body: body.current,
         secret: isDm ? secret.current : undefined,
       },
@@ -380,6 +392,25 @@ function PageEditor({
           />
         </div>
       </div>
+
+      {isFigureType(type) && (
+        <div className="max-w-96">
+          <label htmlFor="page-height" className="label">
+            Height in cm <span className="font-normal text-muted">(sets the size of the printed miniature)</span>
+          </label>
+          <input
+            id="page-height"
+            type="number"
+            className="input"
+            min={1}
+            max={MAX_HEIGHT_CM}
+            step={1}
+            placeholder="e.g. 175"
+            value={height}
+            onChange={(e) => setHeight(e.target.value)}
+          />
+        </div>
+      )}
 
       <div>
         <p className="label" id="page-body-label">

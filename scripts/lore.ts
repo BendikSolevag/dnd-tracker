@@ -39,6 +39,7 @@ const frontmatterSchema = z
     summary: z.string().max(300).default(''),
     visibility: z.enum(['players', 'dm_only']).default('players'),
     details: z.record(z.string(), z.union([z.string(), z.number()])).default({}),
+    height_cm: z.number().int().min(1).max(10000).optional(),
   })
   .strict()
 
@@ -161,6 +162,7 @@ type Page = {
   summary: string
   visibility: 'players' | 'dm_only'
   details: { label: string; value: string }[]
+  heightCm: number | null
   bodyMarkdown: string
   secretMarkdown: string | null
 }
@@ -215,6 +217,7 @@ function readPage(file: string, campaignDir: string): Page {
     summary: front.summary,
     visibility: front.visibility,
     details: Object.entries(front.details).map(([label, value]) => ({ label, value: String(value) })),
+    heightCm: front.height_cm ?? null,
     bodyMarkdown: body,
     secretMarkdown: secret,
   }
@@ -249,6 +252,12 @@ function pageSql(page: Page, doc: DocNode, secret: DocNode | null): string {
     `          (excluded.title, excluded.type, excluded.summary, excluded.visibility, excluded.attributes, excluded.body);`,
     `  select id into v_page from public.wiki_pages where campaign_id = c and slug = ${str(page.slug)};`,
   ]
+  // Only when the file gives one, so a push keeps a height that was set in the app.
+  if (page.heightCm !== null) {
+    lines.push(
+      `  update public.wiki_pages set height_cm = ${page.heightCm} where id = v_page and height_cm is distinct from ${page.heightCm};`,
+    )
+  }
   if (secret) {
     lines.push(
       `  insert into public.wiki_page_secrets as secret (page_id, body)`,

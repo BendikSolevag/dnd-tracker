@@ -3,6 +3,7 @@ import { useUser } from '@/app/auth'
 import type { Json } from '@/lib/database.types'
 import { randomSuffix, slugify } from '@/lib/slug'
 import { supabase } from '@/lib/supabase'
+import { removeModelFile } from './modelApi'
 import { docToText, isEmptyDoc, type DocNode, type PageAttribute, type PageType } from './doc'
 
 export type Visibility = 'players' | 'dm_only'
@@ -59,7 +60,7 @@ async function fetchPage(campaignId: string, slug: string) {
   const { data, error } = await supabase
     .from('wiki_pages')
     .select(
-      'id, campaign_id, slug, title, type, body, summary, attributes, visibility, updated_at, wiki_page_secrets(body)',
+      'id, campaign_id, slug, title, type, body, summary, attributes, visibility, height_cm, updated_at, wiki_page_secrets(body)',
     )
     .eq('campaign_id', campaignId)
     .eq('slug', slug)
@@ -158,6 +159,7 @@ export type PageDraft = {
   summary: string
   visibility: Visibility
   attributes: PageAttribute[]
+  heightCm: number | null
   body: DocNode
   /** Undefined leaves the secret alone (players never send one). */
   secret?: DocNode
@@ -175,6 +177,7 @@ export function useSavePage(page: { id: string; campaign_id: string }) {
           summary: draft.summary.trim(),
           visibility: draft.visibility,
           attributes: draft.attributes as unknown as NonNullable<Json>,
+          height_cm: draft.heightCm,
           body: draft.body as unknown as NonNullable<Json>,
           body_text: docToText(draft.body),
         })
@@ -207,10 +210,17 @@ export function useDeletePage(page: { id: string; campaign_id: string }) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async () => {
+      // The model's row goes with the page, but its file has to be removed separately.
+      const model = await supabase.from('wiki_page_models').select('storage_path').eq('page_id', page.id).maybeSingle()
       const { data, error } = await supabase.from('wiki_pages').delete().eq('id', page.id).select('id')
       if (error) throw error
       if (data.length === 0) throw new Error('Only the DM can delete pages.')
+      if (model.data) await removeModelFile(model.data.storage_path)
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.all(page.campaign_id) }),
+    // Not awaited: the refetch finds no page and unmounts the caller, which would
+    // cancel its own onSuccess (the navigation away) if that had to wait for this.
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: keys.all(page.campaign_id) })
+    },
   })
 }

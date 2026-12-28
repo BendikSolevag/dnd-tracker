@@ -269,6 +269,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"wiki_page_models": {
+                  Row: {
+                    "created_at": string,"file_name": string,"id": string,"page_id": string,"size_bytes": number,"storage_path": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"file_name": string,"id"?: string,"page_id": string,"size_bytes": number,"storage_path": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"file_name"?: string,"id"?: string,"page_id"?: string,"size_bytes"?: number,"storage_path"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wiki_page_models_page_id_fkey"
+      columns: ["page_id"]
+isOneToOne: true
+      referencedRelation: "wiki_pages"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"wiki_page_secrets": {
                   Row: {
                     "body": NonNullable<Json>,"created_at": string,"id": string,"page_id": string,"updated_at": string
@@ -291,14 +311,14 @@ isOneToOne: true
                   ]
                 },"wiki_pages": {
                   Row: {
-                    "attributes": NonNullable<Json>,"body": NonNullable<Json>,"body_text": string,"campaign_id": string,"created_at": string,"created_by": string | null,"id": string,"parent_id": string | null,"search": unknown,"slug": string,"summary": string,"title": string,"type": string,"updated_at": string,"visibility": string
+                    "attributes": NonNullable<Json>,"body": NonNullable<Json>,"body_text": string,"campaign_id": string,"created_at": string,"created_by": string | null,"height_cm": number | null,"id": string,"parent_id": string | null,"search": unknown,"slug": string,"summary": string,"title": string,"type": string,"updated_at": string,"visibility": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attributes"?: NonNullable<Json>,"body"?: NonNullable<Json>,"body_text"?: string,"campaign_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"parent_id"?: string | null,"search"?: never,"slug": string,"summary"?: string,"title": string,"type"?: string,"updated_at"?: string,"visibility"?: string
+                    "attributes"?: NonNullable<Json>,"body"?: NonNullable<Json>,"body_text"?: string,"campaign_id": string,"created_at"?: string,"created_by"?: string | null,"height_cm"?: number | null,"id"?: string,"parent_id"?: string | null,"search"?: never,"slug": string,"summary"?: string,"title": string,"type"?: string,"updated_at"?: string,"visibility"?: string
                   }
                   Update: {
-                    "attributes"?: NonNullable<Json>,"body"?: NonNullable<Json>,"body_text"?: string,"campaign_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"parent_id"?: string | null,"search"?: never,"slug"?: string,"summary"?: string,"title"?: string,"type"?: string,"updated_at"?: string,"visibility"?: string
+                    "attributes"?: NonNullable<Json>,"body"?: NonNullable<Json>,"body_text"?: string,"campaign_id"?: string,"created_at"?: string,"created_by"?: string | null,"height_cm"?: number | null,"id"?: string,"parent_id"?: string | null,"search"?: never,"slug"?: string,"summary"?: string,"title"?: string,"type"?: string,"updated_at"?: string,"visibility"?: string
                   }
                   Relationships: [
                     {

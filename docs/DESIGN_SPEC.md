@@ -135,6 +135,8 @@ Why hybrid rather than fully relational: 5e rules records are deeply nested and 
 - `wiki_page_secrets` — `page_id`, `body jsonb`. DM-only. This is a separate table because RLS is row-level; a secret column on `wiki_pages` would be readable by players through the API regardless of what the UI hides.
 - `wiki_links` — `from_page_id`, `to_page_id`. Rebuilt on save from the document; powers backlinks.
 - `wiki_revisions` — `page_id`, `body`, `edited_by`, `created_at`. Append-only.
+- `wiki_pages.height_cm` — height in the game world, for characters and NPCs.
+- `wiki_page_models` — `page_id` (unique), `storage_path`, `file_name`, `size_bytes`. One STL per page, in the private bucket `wiki-models` (50 MiB per file), readable and editable with its page. Downloads are rescaled in the browser from `height_cm` at a fixed 1:60, the scale of the grid (5 ft = 1 inch), so all miniatures match.
 - `assets` — `campaign_id`, `storage_path`, `kind` (`portrait | environment | map | handout | other`), `width`, `height`, `alt`, `visibility`.
 
 Storage: one private bucket, paths prefixed `campaigns/{campaign_id}/`. Storage policies mirror the table policies. Serve images with signed URLs. The image transformation endpoint is not available on the free plan, so resize in the browser before upload (longest edge 2560 px, WebP) and store a second small thumbnail for lists and hover previews.
