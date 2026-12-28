@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { Currency } from '@/rules-engine'
+import type { Currency, Feature } from '@/rules-engine'
 import { check, db, invalidateCharacter, PACT_KEY, type CharacterModel, type Recharge } from './api'
 
 type CharacterPatch = {
@@ -11,6 +11,7 @@ type CharacterPatch = {
   death_saves?: { successes: number; failures: number }
   currency?: Currency
   hit_dice_spent?: Record<string, number>
+  notes?: { features: Feature[]; text: string }
 }
 
 export type CharacterActions = ReturnType<typeof useCharacterActions>
@@ -87,6 +88,27 @@ export function useCharacterActions(character: CharacterModel) {
       mutation.mutate(async () => {
         check(await db.from('character_items').update(values).eq('id', itemId))
       }),
+
+    /** Picks up plain gear during play. Weapons and armour need the build editor for their numbers. */
+    addItem: (item: { name: string; quantity: number; weight: number }) =>
+      mutation.mutate(async () => {
+        check(
+          await db.from('character_items').insert({
+            character_id: character.id,
+            custom: { name: item.name.trim(), weight: item.weight },
+            quantity: item.quantity,
+            sort_order: character.items.length,
+          }),
+        )
+      }),
+
+    removeItem: (itemId: string) =>
+      mutation.mutate(async () => {
+        check(await db.from('character_items').delete().eq('id', itemId))
+      }),
+
+    /** The free notes only; the feature list is part of the build. */
+    setNotes: (text: string) => mutation.mutate(() => patch({ notes: { features: character.notes.features, text } })),
 
     shortRest: () =>
       mutation.mutate(async () => {

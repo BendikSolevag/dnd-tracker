@@ -3,11 +3,23 @@ import { ErrorNote } from '@/components/ErrorNote'
 import { useCampaignContext } from '@/features/campaigns/CampaignLayout'
 import { useWikiPages } from '@/features/wiki/api'
 import { slugify } from '@/lib/slug'
-import { ABILITIES, ABILITY_NAMES, CLASSES, SKILLS, classInfo, type Ability } from '@/rules-engine'
+import {
+  ABILITIES,
+  ABILITY_NAMES,
+  CLASSES,
+  HIT_DICE,
+  SKILLS,
+  classInfo,
+  className,
+  resolveClass,
+  type Ability,
+  type CastingType,
+  type HitDie,
+} from '@/rules-engine'
 import { isSlotKey, type CharacterModel, type Recharge } from './api'
 import { clampInt, RemoveButton, toInt } from './editorParts'
 import { ItemRow } from './ItemRow'
-import { useSaveBuild, type BuildDraft } from './saveBuild'
+import { duplicateClass, useSaveBuild, type BuildDraft } from './saveBuild'
 import { SpellsEditor } from './Spells'
 
 /** The draft fields that are lists of rows the editor adds to, edits and removes from. */
@@ -28,11 +40,21 @@ const OVERRIDE_TARGETS: { value: string; label: string }[] = [
   ...SKILLS.map((s) => ({ value: `skill:${s.slug}`, label: `Skill: ${s.name}` })),
 ]
 
+const CASTING_LABELS: Record<CastingType, string> = {
+  none: 'no spellcasting',
+  full: 'full caster',
+  half: 'half caster',
+  third: 'third caster',
+  pact: 'pact magic',
+}
+
 function toDraft(character: CharacterModel): BuildDraft {
   return {
     name: character.name,
     species: character.species,
     background: character.background,
+    ruleset: character.input.ruleset,
+    ownerId: character.ownerId,
     speed: character.input.speed,
     hpMaxOverride: character.input.hpMaxOverride,
     wikiPageId: character.wikiPageId,
@@ -65,7 +87,7 @@ function Group({ title, hint, children }: { title: string; hint?: string; childr
 
 /** Manual build: every choice is entered by hand; the sheet computes the rest. */
 export function BuildEditor({ character, onDone }: { character: CharacterModel; onDone: () => void }) {
-  const { campaign } = useCampaignContext()
+  const { campaign, isDm } = useCampaignContext()
   const { data: pages } = useWikiPages(campaign.id)
   const save = useSaveBuild(character)
   const [draft, setDraft] = useState<BuildDraft>(() => toDraft(character))
@@ -98,6 +120,8 @@ export function BuildEditor({ character, onDone }: { character: CharacterModel; 
 
   const startingSaves: readonly Ability[] = classInfo(draft.classes[0]?.slug ?? '')?.saves ?? []
   const characterPages = (pages ?? []).filter((p) => p.type === 'character' || p.id === draft.wikiPageId)
+  const repeatedClass = duplicateClass(draft.classes)
+  const startingClassIsCustom = Boolean(draft.classes[0]?.slug) && !classInfo(draft.classes[0]!.slug)
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
@@ -161,19 +185,56 @@ export function BuildEditor({ character, onDone }: { character: CharacterModel; 
               ))}
             </select>
           </div>
+          <div>
+            <label htmlFor="b-ruleset" className="label">
+              Rules
+            </label>
+            <select
+              id="b-ruleset"
+              className="input"
+              value={draft.ruleset}
+              onChange={(e) => set('ruleset', e.target.value === '2014' ? '2014' : '2024')}
+            >
+              <option value="2024">2024 rules</option>
+              <option value="2014">2014 rules</option>
+            </select>
+          </div>
+          {isDm && (
+            <div>
+              <label htmlFor="b-owner" className="label">
+                Player <span className="font-normal text-muted">(who can edit this sheet)</span>
+              </label>
+              <select id="b-owner" className="input" value={draft.ownerId ?? ''} onChange={(e) => set('ownerId', e.target.value || null)}>
+                <option value="">No player (DM only)</option>
+                {campaign.campaign_members.map((member) => (
+                  <option key={member.user_id} value={member.user_id}>
+                    {member.profiles.display_name}
+                    {member.role === 'dm' ? ' (DM)' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
       </Group>
 
-      <Group title="Classes" hint="The first class is the starting class: it sets saving throws and the level 1 hit points.">
-        <div className="grid gap-2">
-          {draft.classes.map((row, index) => (
-            <div key={index} className="grid grid-cols-[minmax(0,1fr)_5rem_auto] gap-2 sm:grid-cols-[minmax(0,12rem)_5rem_minmax(0,1fr)_auto]">
+      <Group
+        title="Classes"
+        hint="The first class is the starting class: it sets saving throws and the level 1 hit points. For a class that is not in the list, type its name and set its hit die and spellcasting. A subclass that casts spells (Eldritch Knight, Arcane Trickster) is a third caster."
+      >
+        <div className="grid gap-3">
+          {draft.classes.map((row, index) => {
+            const standard = classInfo(row.slug)
+            const resolved = resolveClass(row)
+            return (
+            <div key={`${index}-${draft.classes.length}`} className="grid gap-2">
+            <div className="grid grid-cols-[minmax(0,1fr)_5rem_auto] gap-2 sm:grid-cols-[minmax(0,12rem)_5rem_minmax(0,1fr)_auto]">
               <input
                 className="input"
                 aria-label={`Class ${index + 1}`}
                 list="class-options"
                 placeholder="Class"
-                defaultValue={classInfo(row.slug)?.name ?? row.slug}
+                defaultValue={className(row.slug)}
                 onBlur={(e) => {
                   const typed = e.target.value.trim()
                   const known = CLASSES.find((c) => c.name.toLowerCase() === typed.toLowerCase())
@@ -197,14 +258,75 @@ export function BuildEditor({ character, onDone }: { character: CharacterModel; 
               />
               <RemoveButton label={`Remove class ${index + 1}`} onClick={() => removeRow('classes', index)} />
             </div>
-          ))}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <select
+                className="input"
+                aria-label={`Class ${index + 1} hit die`}
+                value={row.hitDie ?? ''}
+                onChange={(e) => setRow('classes', index, { hitDie: e.target.value ? (Number(e.target.value) as HitDie) : null })}
+              >
+                <option value="">{standard ? `Hit die: standard (d${standard.hitDie})` : 'Hit die: not set'}</option>
+                {HIT_DICE.map((die) => (
+                  <option key={die} value={die}>
+                    Hit die: d{die}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="input"
+                aria-label={`Class ${index + 1} spellcasting`}
+                value={row.casting ?? ''}
+                onChange={(e) => setRow('classes', index, { casting: (e.target.value || null) as CastingType | null })}
+              >
+                <option value="">
+                  {standard ? `Spells: standard (${CASTING_LABELS[standard.casting]})` : 'Spells: no spellcasting'}
+                </option>
+                {(Object.keys(CASTING_LABELS) as CastingType[]).map((casting) => (
+                  <option key={casting} value={casting}>
+                    Spells: {CASTING_LABELS[casting]}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="input"
+                aria-label={`Class ${index + 1} spellcasting ability`}
+                value={row.castingAbility ?? ''}
+                disabled={resolved.casting === 'none'}
+                onChange={(e) => setRow('classes', index, { castingAbility: (e.target.value || null) as Ability | null })}
+              >
+                <option value="">
+                  {standard?.castingAbility
+                    ? `Casts with: standard (${ABILITY_NAMES[standard.castingAbility]})`
+                    : 'Casts with: not set'}
+                </option>
+                {ABILITIES.map((ability) => (
+                  <option key={ability} value={ability}>
+                    Casts with: {ABILITY_NAMES[ability]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {row.slug && resolved.hitDie === null && (
+              <p className="text-sm text-muted">
+                Pick a hit die for {resolved.name}, or its levels add no hit points and no hit dice.
+              </p>
+            )}
+            {resolved.casting !== 'none' && !resolved.castingAbility && (
+              <p className="text-sm text-muted">Pick the ability {resolved.name} casts with to get a spell save DC.</p>
+            )}
+            </div>
+            )
+          })}
+          {repeatedClass && (
+            <p className="text-sm text-danger">{repeatedClass} is listed twice. Put all its levels on one row.</p>
+          )}
           <datalist id="class-options">
             {CLASSES.map((c) => (
               <option key={c.slug} value={c.name} />
             ))}
           </datalist>
           <div>
-            <button type="button" className="btn" onClick={() => set('classes', [...draft.classes, { slug: '', level: 1, subclass: '' }])}>
+            <button type="button" className="btn" onClick={() => set('classes', [...draft.classes, { slug: '', level: 1, subclass: '', hitDie: null, casting: null, castingAbility: null }])}>
               Add class
             </button>
           </div>
@@ -234,6 +356,11 @@ export function BuildEditor({ character, onDone }: { character: CharacterModel; 
 
       <Group title="Proficiencies">
         <p className="label">Saving throws</p>
+        {startingClassIsCustom && (
+          <p className="mb-1 text-sm text-muted">
+            {className(draft.classes[0]!.slug)} is not a class the sheet knows: tick its saving throws here.
+          </p>
+        )}
         <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1">
           {ABILITIES.map((ability) => {
             const fromClass = startingSaves.includes(ability)
@@ -460,7 +587,7 @@ export function BuildEditor({ character, onDone }: { character: CharacterModel; 
         <button type="button" className="btn" onClick={onDone} disabled={save.isPending}>
           Cancel
         </button>
-        <button type="submit" className="btn btn-primary" disabled={save.isPending || !draft.name.trim()}>
+        <button type="submit" className="btn btn-primary" disabled={save.isPending || !draft.name.trim() || Boolean(repeatedClass)}>
           {save.isPending ? 'Saving…' : 'Save build'}
         </button>
       </div>

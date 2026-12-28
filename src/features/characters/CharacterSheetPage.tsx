@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useUser } from '@/app/auth'
 import { ErrorNote } from '@/components/ErrorNote'
@@ -131,8 +131,8 @@ function PlaySheet({
           <Attacks character={character} />
           <SpellsSection character={character} actions={actions} locked={locked} />
           <Resources character={character} actions={actions} locked={locked} />
-          <Inventory character={character} actions={actions} locked={locked} />
-          <Features character={character} />
+          <Inventory character={character} actions={actions} locked={locked} canEdit={canEdit} />
+          <Features character={character} actions={actions} locked={locked} canEdit={canEdit} />
         </div>
         <div className="grid content-start gap-4">
           <Skills character={character} />
@@ -490,7 +490,49 @@ function Rests({ actions, locked }: { actions: Actions; locked: boolean }) {
 
 const COINS: (keyof Currency)[] = ['pp', 'gp', 'ep', 'sp', 'cp']
 
-function Inventory({ character, actions, locked }: { character: CharacterModel; actions: Actions; locked: boolean }) {
+function AddItem({ actions, locked }: { actions: Actions; locked: boolean }) {
+  const [name, setName] = useState('')
+  const [quantity, setQuantity] = useState('1')
+  const [weight, setWeight] = useState('')
+  const add = (event: FormEvent) => {
+    event.preventDefault()
+    if (!name.trim()) return
+    actions.addItem({
+      name,
+      quantity: Math.max(0, Number.parseInt(quantity, 10) || 1),
+      weight: Math.max(0, Number.parseFloat(weight.replace(',', '.')) || 0),
+    })
+    setName('')
+    setQuantity('1')
+    setWeight('')
+  }
+  return (
+    <form onSubmit={add} className="mt-3 border-t border-border pt-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_3.5rem_4.5rem_auto] gap-2">
+        <input className="input" aria-label="New item name" placeholder="Add an item" value={name} maxLength={120} disabled={locked} onChange={(e) => setName(e.target.value)} />
+        <input className="input px-1 text-center" aria-label="New item quantity" title="Quantity" inputMode="numeric" value={quantity} disabled={locked} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ''))} />
+        <input className="input px-1 text-center" aria-label="New item weight in pounds, each" title="Weight each (lb)" placeholder="lb" inputMode="decimal" value={weight} disabled={locked} onChange={(e) => setWeight(e.target.value)} />
+        <button type="submit" className="btn" disabled={locked || !name.trim()}>
+          Add
+        </button>
+      </div>
+      <p className="mt-1 text-xs text-muted">Weapons, armour and shields get their numbers under “Edit build”.</p>
+    </form>
+  )
+}
+
+function Inventory({
+  character,
+  actions,
+  locked,
+  canEdit,
+}: {
+  character: CharacterModel
+  actions: Actions
+  locked: boolean
+  canEdit: boolean
+}) {
+  const [openItem, setOpenItem] = useState<string | null>(null)
   const { sheet } = character
   const over = sheet.carrying.weight > sheet.carrying.capacity
   return (
@@ -503,19 +545,42 @@ function Inventory({ character, actions, locked }: { character: CharacterModel; 
       }
     >
       {character.items.length === 0 ? (
-        <p className="text-sm text-muted">Nothing carried. Add items under “Edit build”.</p>
+        <p className="text-sm text-muted">Nothing carried.</p>
       ) : (
         <ul className="divide-y divide-border">
           {character.items.map((item) => {
             const wearable = Boolean(item.armor || item.shield || item.weapon)
+            const open = openItem === item.id
             return (
               <li key={item.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
                 <span className="min-w-32 flex-1">
                   <span className="font-medium">{item.name}</span>
-                  {item.quantity !== 1 && <span className="text-muted"> × {item.quantity}</span>}
                   {item.notes && <span className="block text-xs text-muted">{item.notes}</span>}
                 </span>
-                <span className="text-xs text-muted tabular-nums">{item.weight * item.quantity} lb</span>
+                <span className="text-xs text-muted tabular-nums">{Math.round(item.weight * item.quantity * 100) / 100} lb</span>
+                <span className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    className="btn min-h-8 px-2.5"
+                    disabled={locked || item.quantity === 0}
+                    aria-label={`One fewer ${item.name}`}
+                    onClick={() => actions.setItem(item.id, { quantity: item.quantity - 1 })}
+                  >
+                    −
+                  </button>
+                  <span className="w-7 text-center font-semibold tabular-nums" aria-label={`${item.quantity} carried`}>
+                    {item.quantity}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn min-h-8 px-2.5"
+                    disabled={locked}
+                    aria-label={`One more ${item.name}`}
+                    onClick={() => actions.setItem(item.id, { quantity: item.quantity + 1 })}
+                  >
+                    +
+                  </button>
+                </span>
                 {wearable && (
                   <button
                     type="button"
@@ -529,12 +594,42 @@ function Inventory({ character, actions, locked }: { character: CharacterModel; 
                     {item.equipped ? 'Equipped' : 'Equip'}
                   </button>
                 )}
-                {item.attuned && <span className="text-xs text-accent">Attuned</span>}
+                {item.attuned && !open && <span className="text-xs text-accent">Attuned</span>}
+                {canEdit && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost min-h-8 px-2"
+                    aria-expanded={open}
+                    aria-label={`More for ${item.name}`}
+                    onClick={() => setOpenItem(open ? null : item.id)}
+                  >
+                    ⋯
+                  </button>
+                )}
+                {open && (
+                  <span className="flex w-full flex-wrap justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={locked}
+                      aria-pressed={item.attuned}
+                      onClick={() => actions.setItem(item.id, { attuned: !item.attuned })}
+                      className={`min-h-8 rounded-full border px-2.5 text-xs ${
+                        item.attuned ? 'border-accent bg-accent text-accent-text' : 'border-border hover:bg-surface-2'
+                      }`}
+                    >
+                      {item.attuned ? 'Attuned' : 'Attune'}
+                    </button>
+                    <button type="button" className="btn btn-danger min-h-8 px-2.5 text-xs" disabled={locked} onClick={() => actions.removeItem(item.id)}>
+                      Remove from inventory
+                    </button>
+                  </span>
+                )}
               </li>
             )
           })}
         </ul>
       )}
+      {canEdit && <AddItem actions={actions} locked={locked} />}
       <div className="mt-3 grid grid-cols-5 gap-2 border-t border-border pt-3">
         {COINS.map((coin) => (
           <CoinInput
@@ -583,12 +678,36 @@ function CoinInput({
   )
 }
 
-function Features({ character }: { character: CharacterModel }) {
+function Features({
+  character,
+  actions,
+  locked,
+  canEdit,
+}: {
+  character: CharacterModel
+  actions: Actions
+  locked: boolean
+  canEdit: boolean
+}) {
   const { features, text } = character.notes
+  // Null while reading; the text being typed while editing.
+  const [draft, setDraft] = useState<string | null>(null)
   return (
-    <Section title="Features and notes">
-      {features.length === 0 && !text && (
-        <p className="text-sm text-muted">Write class features, traits and feats here under “Edit build”.</p>
+    <Section
+      title="Features and notes"
+      aside={
+        canEdit && draft === null ? (
+          <button type="button" className="text-xs text-muted underline" disabled={locked} onClick={() => setDraft(text)}>
+            Edit notes
+          </button>
+        ) : undefined
+      }
+    >
+      {features.length === 0 && !text && draft === null && (
+        <p className="text-sm text-muted">
+          Class features, traits and feats go under “Edit build”. Use “Edit notes” for anything you want to jot down
+          during play.
+        </p>
       )}
       <dl className="grid gap-3">
         {features.map((feature, index) => (
@@ -598,7 +717,35 @@ function Features({ character }: { character: CharacterModel }) {
           </div>
         ))}
       </dl>
-      {text && <p className="mt-3 whitespace-pre-line border-t border-border pt-3 text-sm">{text}</p>}
+      {draft === null ? (
+        text && <p className="mt-3 whitespace-pre-line border-t border-border pt-3 text-sm">{text}</p>
+      ) : (
+        <div className="mt-3 grid gap-2 border-t border-border pt-3">
+          <textarea
+            className="input min-h-32 py-2"
+            aria-label="Notes"
+            autoFocus
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <div className="flex justify-end gap-2">
+            <button type="button" className="btn" onClick={() => setDraft(null)}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={locked}
+              onClick={() => {
+                if (draft !== text) actions.setNotes(draft)
+                setDraft(null)
+              }}
+            >
+              Save notes
+            </button>
+          </div>
+        </div>
+      )}
     </Section>
   )
 }

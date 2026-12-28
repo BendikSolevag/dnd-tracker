@@ -5,7 +5,11 @@ import { supabase } from '@/lib/supabase'
 import {
   abilityListSchema,
   abilityScoresSchema,
+  ABILITIES,
+  CASTING_TYPES,
+  HIT_DICE,
   classInfo,
+  className,
   currencySchema,
   deathSavesSchema,
   deriveSheet,
@@ -15,7 +19,9 @@ import {
   slugListSchema,
   spellCustomSchema,
   type Ability,
+  type CastingType,
   type CharacterInput,
+  type HitDie,
   type ItemCustom,
   type SpellCustom,
 } from '@/rules-engine'
@@ -70,17 +76,24 @@ export function useCharacters(campaignId: string) {
 
 /** "Fighter 3 / Wizard 2", in the order given. */
 export function classSummary(classes: { slug: string; level: number }[]): string {
-  return classes.map((c) => `${classInfo(c.slug)?.name ?? c.slug} ${c.level}`).join(' / ')
+  return classes.map((c) => `${className(c.slug)} ${c.level}`).join(' / ')
 }
 
 export function useCreateCharacter(campaignId: string) {
   const queryClient = useQueryClient()
   const user = useUser()
   return useMutation({
-    mutationFn: async ({ name, classSlug }: { name: string; classSlug: string }) => {
+    mutationFn: async ({ name, classSlug, ruleset }: { name: string; classSlug: string; ruleset: string }) => {
       const { data, error } = await supabase
         .from('characters')
-        .insert({ campaign_id: campaignId, owner_id: user.id, name: name.trim() })
+        .insert({
+          campaign_id: campaignId,
+          owner_id: user.id,
+          name: name.trim(),
+          ruleset: ruleset === '2014' ? '2014' : '2024',
+          // A new character starts at full hit points: the level 1 maximum with no Constitution modifier yet.
+          hp_current: classInfo(classSlug)?.hitDie ?? 1,
+        })
         .select('id')
         .single()
       if (error) throw error
@@ -119,6 +132,20 @@ export type SpellModel = SpellCustom & {
   alwaysPrepared: boolean
 }
 
+export type ClassModel = {
+  slug: string
+  level: number
+  subclass: string
+  /** Null = the standard value for the class. */
+  hitDie: HitDie | null
+  casting: CastingType | null
+  castingAbility: Ability | null
+}
+
+function oneOf<T>(allowed: readonly T[], value: unknown): T | null {
+  return allowed.includes(value as T) ? (value as T) : null
+}
+
 export type OverrideModel = { id: string; target: string; op: 'add' | 'set'; value: number; label: string }
 
 async function fetchCharacter(characterId: string) {
@@ -135,9 +162,16 @@ async function fetchCharacter(characterId: string) {
   const choice = (key: string) =>
     data.character_choices.find((c) => c.source === 'manual' && c.choice_key === key)?.value
 
-  const classes = [...data.character_classes]
+  const classes: ClassModel[] = [...data.character_classes]
     .sort((a, b) => a.sort_order - b.sort_order)
-    .map((c) => ({ slug: c.class_slug, level: c.level, subclass: c.subclass }))
+    .map((c) => ({
+      slug: c.class_slug,
+      level: c.level,
+      subclass: c.subclass,
+      hitDie: oneOf(HIT_DICE, c.hit_die),
+      casting: oneOf(CASTING_TYPES, c.casting),
+      castingAbility: oneOf(ABILITIES, c.casting_ability),
+    }))
 
   const resources: ResourceModel[] = [...data.character_resources]
     .sort((a, b) => a.sort_order - b.sort_order || a.label.localeCompare(b.label))

@@ -1,4 +1,4 @@
-import { ABILITY_NAMES, classInfo, formatModifier, type SpellCustom } from '@/rules-engine'
+import { ABILITY_NAMES, className, formatModifier, resolveClass, type ClassChoice, type SpellCustom } from '@/rules-engine'
 import { PACT_KEY, slotKey, type CharacterModel, type SpellModel } from './api'
 import { RemoveButton } from './editorParts'
 import type { CharacterActions } from './playActions'
@@ -8,10 +8,6 @@ import { Pips, Section } from './sheetParts'
 type SpellDraft = BuildDraft['spells'][number]
 
 const LEVEL_NAMES = ['Cantrips', '1st level', '2nd level', '3rd level', '4th level', '5th level', '6th level', '7th level', '8th level', '9th level']
-
-function className(slug: string): string {
-  return classInfo(slug)?.name ?? slug
-}
 
 function meta(spell: SpellCustom): string {
   return [
@@ -176,12 +172,12 @@ export function SpellsEditor({
   onAdd,
 }: {
   spells: SpellDraft[]
-  classes: { slug: string }[]
+  classes: ClassChoice[]
   onChange: (index: number, patch: Partial<SpellDraft>) => void
   onRemove: (index: number) => void
   onAdd: (spell: SpellDraft) => void
 }) {
-  const casters = classes.filter((c) => (classInfo(c.slug)?.casting ?? 'none') !== 'none')
+  const casters = classes.filter((c) => c.slug && resolveClass(c).casting !== 'none')
   return (
     <div className="grid gap-3">
       {spells.map((spell, index) => {

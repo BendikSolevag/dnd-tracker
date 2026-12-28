@@ -18,7 +18,7 @@ export function CharactersPage() {
     <div>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-2xl font-semibold">Characters</h2>
-        <NewCharacterDialog campaignId={campaign.id} campaignSlug={campaign.slug} />
+        <NewCharacterDialog campaignId={campaign.id} campaignSlug={campaign.slug} ruleset={campaign.ruleset} />
       </div>
 
       {isPending && <p className="text-muted">Loading characters…</p>}
@@ -56,7 +56,15 @@ export function CharactersPage() {
   )
 }
 
-function NewCharacterDialog({ campaignId, campaignSlug }: { campaignId: string; campaignSlug: string }) {
+function NewCharacterDialog({
+  campaignId,
+  campaignSlug,
+  ruleset,
+}: {
+  campaignId: string
+  campaignSlug: string
+  ruleset: string
+}) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [classSlug, setClassSlug] = useState('fighter')
@@ -75,7 +83,7 @@ function NewCharacterDialog({ campaignId, campaignSlug }: { campaignId: string; 
     event.preventDefault()
     if (!name.trim()) return
     create.mutate(
-      { name, classSlug },
+      { name, classSlug, ruleset },
       { onSuccess: ({ id }) => navigate(`/c/${campaignSlug}/characters/${id}?edit=1`) },
     )
   }

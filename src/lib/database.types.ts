@@ -93,14 +93,14 @@ isOneToOne: false
                   ]
                 },"character_classes": {
                   Row: {
-                    "character_id": string,"class_slug": string,"created_at": string,"id": string,"level": number,"sort_order": number,"subclass": string,"updated_at": string
+                    "casting": string | null,"casting_ability": string | null,"character_id": string,"class_slug": string,"created_at": string,"hit_die": number | null,"id": string,"level": number,"sort_order": number,"subclass": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "character_id": string,"class_slug": string,"created_at"?: string,"id"?: string,"level"?: number,"sort_order"?: number,"subclass"?: string,"updated_at"?: string
+                    "casting"?: string | null,"casting_ability"?: string | null,"character_id": string,"class_slug": string,"created_at"?: string,"hit_die"?: number | null,"id"?: string,"level"?: number,"sort_order"?: number,"subclass"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "character_id"?: string,"class_slug"?: string,"created_at"?: string,"id"?: string,"level"?: number,"sort_order"?: number,"subclass"?: string,"updated_at"?: string
+                    "casting"?: string | null,"casting_ability"?: string | null,"character_id"?: string,"class_slug"?: string,"created_at"?: string,"hit_die"?: number | null,"id"?: string,"level"?: number,"sort_order"?: number,"subclass"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -355,6 +355,9 @@ isOneToOne: false
           Functions: {
             "accept_invite":
 { Args: { "p_token": string }; Returns: string
+                           },
+"save_character_build":
+{ Args: { "p_build": Json,"p_character_id": string }; Returns: undefined
                            },
 "get_invite":
 { Args: { "p_token": string }; Returns: {

@@ -64,6 +64,58 @@ export function classInfo(slug: string): ClassInfo | undefined {
   return CLASSES.find((c) => c.slug === slug)
 }
 
+export const HIT_DICE = [6, 8, 10, 12] as const
+export type HitDie = (typeof HIT_DICE)[number]
+export const CASTING_TYPES = ['none', 'full', 'half', 'third', 'pact'] as const
+
+/**
+ * A class as chosen on a character. The optional fields replace the standard
+ * values: they describe a class the engine does not know (Artificer, homebrew)
+ * or a subclass that adds spellcasting (Eldritch Knight, Arcane Trickster).
+ */
+export type ClassChoice = {
+  slug: string
+  level: number
+  hitDie?: HitDie | null
+  casting?: CastingType | null
+  castingAbility?: Ability | null
+}
+
+export type ResolvedClass = {
+  slug: string
+  name: string
+  /** Null for an unknown class with no hit die entered: it adds no hit points or hit dice. */
+  hitDie: HitDie | null
+  saves: readonly Ability[]
+  casting: CastingType
+  castingAbility: Ability | null
+}
+
+/** "Fighter" for a known class; "Blood Hunter" for the custom slug `blood-hunter`. */
+export function className(slug: string): string {
+  return (
+    classInfo(slug)?.name ??
+    slug
+      .split('-')
+      .filter(Boolean)
+      .map((word) => word[0]!.toUpperCase() + word.slice(1))
+      .join(' ')
+  )
+}
+
+/** The standard class data with the character's own hit die and spellcasting applied on top. */
+export function resolveClass(choice: ClassChoice): ResolvedClass {
+  const info = classInfo(choice.slug)
+  return {
+    slug: choice.slug,
+    name: className(choice.slug),
+    hitDie: choice.hitDie ?? info?.hitDie ?? null,
+    saves: info?.saves ?? [],
+    casting: choice.casting ?? info?.casting ?? 'none',
+    castingAbility: choice.castingAbility ?? info?.castingAbility ?? null,
+  }
+}
+
 /** Spell slots by caster level (index 0 = caster level 1), for slot levels 1-9. */
 export const SPELL_SLOTS: readonly (readonly number[])[] = [
   [2, 0, 0, 0, 0, 0, 0, 0, 0],

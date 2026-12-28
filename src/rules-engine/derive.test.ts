@@ -237,3 +237,46 @@ describe('robustness', () => {
     expect(sheet.ac.value).toBe(16)
   })
 })
+
+describe('custom classes and spellcasting subclasses', () => {
+  it('a class the engine does not know uses the hit die and spellcasting entered for it', () => {
+    const artificer = deriveSheet({
+      ...base,
+      abilityScores: { ...base.abilityScores, con: 14, int: 16 },
+      classes: [{ slug: 'artificer', level: 3, hitDie: 8, casting: 'half', castingAbility: 'int' }],
+    })
+    // 8 + 2, then two levels of 5 + 2.
+    expect(artificer.hpMax).toBe(24)
+    expect(artificer.hitDice).toEqual([{ die: 'd8', total: 3 }])
+    expect(artificer.spellSlots.slice(0, 2)).toEqual([3, 0])
+    expect(artificer.spellcasting).toEqual([
+      { classSlug: 'artificer', className: 'Artificer', ability: 'int', saveDc: 13, attackBonus: 5 },
+    ])
+    // Its saving throws are ticked by hand.
+    expect(artificer.saves.con.proficient).toBe(false)
+  })
+
+  it('an Eldritch Knight is a fighter with third-caster slots', () => {
+    const knight = (level: number) =>
+      deriveSheet({ ...base, classes: [{ slug: 'fighter', level, casting: 'third', castingAbility: 'int' }] })
+    expect(knight(2).spellSlots[0]).toBe(0)
+    expect(knight(3).spellSlots.slice(0, 2)).toEqual([2, 0])
+    expect(knight(7).spellSlots.slice(0, 3)).toEqual([4, 2, 0])
+    expect(knight(7).spellcasting[0]?.saveDc).toBe(11)
+    expect(knight(7).saves.str.proficient).toBe(true)
+    expect(knight(7).hpMax).toBe(10 + 6 * 6)
+  })
+
+  it('a custom pact caster gets pact slots, and a custom hit die replaces the standard one', () => {
+    const sheet = deriveSheet({
+      ...base,
+      classes: [
+        { slug: 'wizard', level: 1, hitDie: 10 },
+        { slug: 'binder', level: 3, hitDie: 8, casting: 'pact', castingAbility: 'cha' },
+      ],
+    })
+    expect(sheet.hpMax).toBe(10 + 3 * 5)
+    expect(sheet.pactSlots).toEqual({ slots: 2, slotLevel: 2 })
+    expect(sheet.spellSlots[0]).toBe(2)
+  })
+})

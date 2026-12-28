@@ -1,12 +1,13 @@
 import {
   ABILITIES,
-  classInfo,
   MAX_ATTUNED_ITEMS,
   PACT_SLOTS,
+  resolveClass,
   SKILLS,
   SPELL_SLOTS,
   type Ability,
-  type ClassInfo,
+  type ClassChoice,
+  type ResolvedClass,
 } from './constants'
 import type { AbilityScores, ItemCustom } from './schemas/character'
 
@@ -21,8 +22,11 @@ export type CharacterInput = {
   ruleset: '2014' | '2024'
   abilityScores: AbilityScores
   speed: number
-  /** In order; the first is the starting class. Unknown slugs are ignored by the maths. */
-  classes: { slug: string; level: number }[]
+  /**
+   * In order; the first is the starting class. A class the engine does not know
+   * counts towards level only, unless it carries its own hit die and spellcasting.
+   */
+  classes: ClassChoice[]
   skillProficiencies: string[]
   expertise: string[]
   /** Saving throw proficiencies beyond the starting class's two. */
@@ -83,13 +87,10 @@ export function applyOverrides(base: number, target: string, overrides: Override
   return value
 }
 
-type KnownClass = { info: ClassInfo; level: number }
+type KnownClass = { info: ResolvedClass; level: number }
 
-function knownClasses(classes: { slug: string; level: number }[]): KnownClass[] {
-  return classes.flatMap((c) => {
-    const info = classInfo(c.slug)
-    return info ? [{ info, level: c.level }] : []
-  })
+function knownClasses(classes: ClassChoice[]): KnownClass[] {
+  return classes.map((c) => ({ info: resolveClass(c), level: c.level }))
 }
 
 function casterLevel(classes: KnownClass[], ruleset: '2014' | '2024'): number {
@@ -114,7 +115,7 @@ function casterLevel(classes: KnownClass[], ruleset: '2014' | '2024'): number {
   return Math.min(20, total)
 }
 
-export function spellSlotsFor(classes: { slug: string; level: number }[], ruleset: '2014' | '2024'): number[] {
+export function spellSlotsFor(classes: ClassChoice[], ruleset: '2014' | '2024'): number[] {
   const level = casterLevel(knownClasses(classes), ruleset)
   return level > 0 ? [...SPELL_SLOTS[level - 1]!] : Array<number>(9).fill(0)
 }
@@ -122,6 +123,7 @@ export function spellSlotsFor(classes: { slug: string; level: number }[], rulese
 function hitPointMaximum(classes: KnownClass[], conMod: number): number {
   let total = 0
   classes.forEach(({ info, level }, classIndex) => {
+    if (info.hitDie === null) return
     for (let l = 1; l <= level; l++) {
       // Maximum die at character level 1; the fixed average after that.
       const fromDie = classIndex === 0 && l === 1 ? info.hitDie : info.hitDie / 2 + 1
@@ -216,7 +218,7 @@ export function deriveSheet(input: CharacterInput): DerivedSheet {
   })
 
   const spellcasting: DerivedSpellcasting[] = classes.flatMap(({ info }) =>
-    info.castingAbility
+    info.castingAbility && info.casting !== 'none'
       ? [
           {
             classSlug: info.slug,
@@ -233,6 +235,7 @@ export function deriveSheet(input: CharacterInput): DerivedSheet {
 
   const hitDice = new Map<string, number>()
   for (const { info, level: classLevel } of classes) {
+    if (info.hitDie === null) continue
     const die = `d${info.hitDie}`
     hitDice.set(die, (hitDice.get(die) ?? 0) + classLevel)
   }
