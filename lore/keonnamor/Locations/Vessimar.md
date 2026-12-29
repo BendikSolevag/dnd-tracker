@@ -17,4 +17,4 @@ Most goods that move between the kingdoms pass through its harbour, and its trad
 - Nothing grows there. Timber, grain and fresh water all have to be brought in by ship.
 - Piles rot and have to be replaced, so the pile-drivers are never out of work.
 
-Its monarch is [[Queen Serafine Dalcourt]], crowned twenty years ago at the start of the [[Pax Pontifexi]].
+Its monarch is [[Queen Serafine Dalcourt]].

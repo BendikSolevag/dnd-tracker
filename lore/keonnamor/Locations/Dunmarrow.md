@@ -8,4 +8,4 @@ details:
 
 Dunmarrow is one of the six island kingdoms of [[Keonnamor]]. It is low, green and fertile, and its grain and cattle feed much of the archipelago.
 
-Its monarch is [[Queen Bronwen Tallow]], crowned twenty years ago at the start of the [[Pax Pontifexi]].
+Its monarch is [[Queen Bronwen Tallow]].

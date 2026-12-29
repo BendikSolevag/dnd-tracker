@@ -8,4 +8,4 @@ details:
 
 Aurelmoor is one of the six island kingdoms of [[Keonnamor]]. Most of it is high, open moorland that turns gold in late summer. Its people breed horses, keep bees on the heather and pan the moor streams for gold.
 
-Its monarch is [[Queen Ysolde Fenmarch]], crowned twenty years ago at the start of the [[Pax Pontifexi]].
+Its monarch is [[Queen Ysolde Fenmarch]].
