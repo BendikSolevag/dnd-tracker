@@ -8,6 +8,6 @@ details:
 
 King Torvald Skarne rules [[Skarnholt]], one of the six kingdoms of [[Keonnamor]].
 
-[[King Cassian Emberlow]] accused him of kidnapping Queen Amethyst Emberlow, the accusation that began [[The Hexagonal War]]. He denied it, refused to let his fjords be searched and blockaded [[Calderys]] when his ships were seized.
+[[King Cassian Emberlow]] accused him of kidnapping Queen Amethyst Alderwyck, the accusation that began [[The Hexagonal War]]. He denied it, refused to let his fjords be searched and blockaded [[Calderys]] when his ships were seized.
 
 He is blunt, broad and happiest in a shipyard. Under him Skarnholt has built the largest fleet in the archipelago, which he describes as a merchant fleet.

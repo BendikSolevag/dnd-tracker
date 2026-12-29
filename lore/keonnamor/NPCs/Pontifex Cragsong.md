@@ -7,6 +7,6 @@ details:
   "Known for": "Architect of the peace agreement"
 ---
 
-Pontifex Cragsong governs [[Cantlereach]], the small island at the centre of [[Keonnamor]], and is the architect of the peace agreement that ended [[The Hexagonal War]] twenty years ago.
+Pontifex Cragsong governs [[Cantlereach]], the small island at the centre of [[Keonnamor]], and is the architect of the peace agreement that ended [[The Hexagonal War]] six years ago.
 
-The age of peace that followed, the [[Pax Pontifexi]], is named for the Pontifex's office. Cragsong is now 88 years old, and was 68 when the agreement was signed.
+The age of peace that followed, the [[Pax Pontifexi]], is named for the Pontifex's office. Cragsong is now 88 years old, and was 82 when the agreement was signed.

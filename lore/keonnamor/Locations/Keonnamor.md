@@ -1,13 +1,13 @@
 ---
-summary: "An archipelago of six kingdoms around a small holy island, at peace for twenty years."
+summary: "An archipelago of six kingdoms around a small holy island, at peace for six years."
 details:
   "Kingdoms": 6
   "At the centre": "Cantlereach, the Pontifex's island"
   "Current age": "The Pax Pontifexi"
-  "At peace for": "20 years"
+  "At peace for": "6 years"
 ---
 
-Keonnamor is an archipelago of six kingdoms set around the small island of [[Cantlereach]]. For twenty years it has been at peace, an age its people call the [[Pax Pontifexi]], which began when [[The Hexagonal War]] ended.
+Keonnamor is an archipelago of six kingdoms set around the small island of [[Cantlereach]]. For six years it has been at peace, an age its people call the [[Pax Pontifexi]], which began when [[The Hexagonal War]] ended.
 
 ## The six kingdoms
 
