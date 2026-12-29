@@ -8,6 +8,6 @@ details:
 
 Queen Serafine Dalcourt rules [[Vessimar]], one of the six kingdoms of [[Keonnamor]].
 
-Queen Amethyst Alderwyck of [[Thornwake]] was born into her house. When Amethyst vanished, Serafine accused [[King Cassian Emberlow]] of having her killed, and took [[Vessimar]] into [[The Hexagonal War]].
+Queen Amethyst Alderwyck of [[Thornwake]] was originally of House Dalcourt. When Amethyst was kidnapped, [[Vessimar]] suspected [[Calderys]] of having her killed. The kidnapping triggered [[The Hexagonal War]].
 
 She runs her kingdom like the greatest of its trading houses and reads every treaty as a contract. Several other crowns are said to owe Vessimar money.

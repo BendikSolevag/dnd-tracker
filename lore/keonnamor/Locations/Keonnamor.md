@@ -29,6 +29,6 @@ Five of the kingdoms are islands. [[Vessimar]] is not: it is built entirely over
 - [[Aurelmoor]]: [[Queen Ysolde Fenmarch]]
 - [[Skarnholt]]: [[King Torvald Skarne]]
 - [[Vessimar]]: [[Queen Serafine Dalcourt]]
-- [[Thornwake]]: [[King Emrys Alderwyck]]
+- [[Thornwake]]: [[King Emrys Alderwyck]], though his nephew [[Rowan Alderwyck]] runs the kingdom
 - [[Dunmarrow]]: [[Queen Bronwen Tallow]]
 - [[Calderys]]: [[King Cassian Emberlow]]
